@@ -14,11 +14,11 @@ public class BookRepository {
     private final AtomicLong idCounter = new AtomicLong(1);
 
     public BookRepository() {
-        books.add(new Book(idCounter.getAndIncrement(), "Basic Java Coding",   "Pham Thanh Phong",  "9781004200667", 2026, 67000));
-        books.add(new Book(idCounter.getAndIncrement(), "Basic Python Coding", "Pham Long Phong",   "9781004200668", 2024, 68000));
-        books.add(new Book(idCounter.getAndIncrement(), "Basic C++ Coding",    "Nguyen Thanh Phong","9781004200669", 2025, 69000));
-        books.add(new Book(idCounter.getAndIncrement(), "Basic C# Coding",     "Pham Thanh Phu",    "9781004200670", 2026, 71000));
-        books.add(new Book(idCounter.getAndIncrement(), "Basic ML Coding",     "Nguyen Long Phu",   "9781004200671", 2024, 66000));
+        books.add(new Book(idCounter.getAndIncrement(), "Basic Java Coding",   "Pham Thanh Phong",   "9781004200667", 2026, 67000));
+        books.add(new Book(idCounter.getAndIncrement(), "Basic Python Coding", "Pham Long Phong",    "9781004200668", 2024, 68000));
+        books.add(new Book(idCounter.getAndIncrement(), "Basic C++ Coding",    "Nguyen Thanh Phong", "9781004200669", 2025, 69000));
+        books.add(new Book(idCounter.getAndIncrement(), "Basic C# Coding",     "Pham Thanh Phu",     "9781004200670", 2026, 71000));
+        books.add(new Book(idCounter.getAndIncrement(), "Basic ML Coding",     "Nguyen Long Phu",    "9781004200671", 2024, 66000));
     }
 
     public List<Book> findAll() {
@@ -27,7 +27,7 @@ public class BookRepository {
 
     public Optional<Book> findById(Long id) {
         return books.stream()
-                .filter(b -> b.getId() == id)
+                .filter(b -> b.getId().equals(id))
                 .findFirst();
     }
 
@@ -38,7 +38,7 @@ public class BookRepository {
 
     public void update(Book updated) {
         for (int i = 0; i < books.size(); i++) {
-            if (books.get(i).getId() == updated.getId()) {
+            if (books.get(i).getId().equals(updated.getId())) {
                 books.set(i, updated);
                 return;
             }
@@ -46,12 +46,12 @@ public class BookRepository {
     }
 
     public void deleteById(Long id) {
-        books.removeIf(b -> b.getId() == id);
+        books.removeIf(b -> b.getId().equals(id));
     }
 
     public boolean isIsbnExists(String isbn, Long excludeId) {
         return books.stream()
-                .filter(b -> excludeId == null || b.getId() != excludeId)
+                .filter(b -> excludeId == null || !b.getId().equals(excludeId))
                 .anyMatch(b -> b.getIsbn().equals(isbn));
     }
 }

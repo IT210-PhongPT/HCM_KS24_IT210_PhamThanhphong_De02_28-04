@@ -19,9 +19,9 @@ public class BookController {
 
     // ─── LIST ────────────────────────────────────────────────────────────────
     @GetMapping
-    public String list(@RequestParam(defaultValue = "") String keyword,
-                       @RequestParam(defaultValue = "") String sortField,
-                       @RequestParam(defaultValue = "asc") String sortDir,
+    public String list(@RequestParam(name = "keyword",   defaultValue = "") String keyword,
+                       @RequestParam(name = "sortField", defaultValue = "") String sortField,
+                       @RequestParam(name = "sortDir",   defaultValue = "asc") String sortDir,
                        Model model) {
 
         model.addAttribute("books",     bookService.getAll(keyword, sortField, sortDir));
@@ -39,11 +39,11 @@ public class BookController {
 
     // ─── PROCESS ADD ────────────────────────────────────────────────────────
     @PostMapping("/add")
-    public String add(@RequestParam String title,
-                      @RequestParam String author,
-                      @RequestParam String isbn,
-                      @RequestParam String publicationYear,
-                      @RequestParam String price,
+    public String add(@RequestParam(name = "title")           String title,
+                      @RequestParam(name = "author")          String author,
+                      @RequestParam(name = "isbn")            String isbn,
+                      @RequestParam(name = "publicationYear") String publicationYear,
+                      @RequestParam(name = "price")           String price,
                       Model model) {
 
         Map<String, String> errors = new HashMap<>();
@@ -104,10 +104,10 @@ public class BookController {
 
     // ─── SHOW EDIT FORM ─────────────────────────────────────────────────────
     @GetMapping("/edit/{id}")
-    public String showEditForm(@PathVariable Long id,
-                               @RequestParam(defaultValue = "") String keyword,
-                               @RequestParam(defaultValue = "") String sortField,
-                               @RequestParam(defaultValue = "asc") String sortDir,
+    public String showEditForm(@PathVariable(name = "id")                          Long id,
+                               @RequestParam(name = "keyword",   defaultValue = "") String keyword,
+                               @RequestParam(name = "sortField", defaultValue = "") String sortField,
+                               @RequestParam(name = "sortDir",   defaultValue = "asc") String sortDir,
                                Model model) {
         Book book = bookService.findById(id)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy sách id = " + id));
@@ -121,15 +121,15 @@ public class BookController {
 
     // ─── PROCESS EDIT ───────────────────────────────────────────────────────
     @PostMapping("/edit/{id}")
-    public String edit(@PathVariable Long id,
-                       @RequestParam String title,
-                       @RequestParam String author,
-                       @RequestParam String isbn,
-                       @RequestParam String publicationYear,
-                       @RequestParam String price,
-                       @RequestParam(defaultValue = "") String keyword,
-                       @RequestParam(defaultValue = "") String sortField,
-                       @RequestParam(defaultValue = "asc") String sortDir,
+    public String edit(@PathVariable(name = "id")                              Long id,
+                       @RequestParam(name = "title")                           String title,
+                       @RequestParam(name = "author")                          String author,
+                       @RequestParam(name = "isbn")                            String isbn,
+                       @RequestParam(name = "publicationYear")                 String publicationYear,
+                       @RequestParam(name = "price")                           String price,
+                       @RequestParam(name = "keyword",   defaultValue = "")    String keyword,
+                       @RequestParam(name = "sortField", defaultValue = "")    String sortField,
+                       @RequestParam(name = "sortDir",   defaultValue = "asc") String sortDir,
                        Model model) {
 
         Map<String, String> errors = new HashMap<>();
@@ -198,10 +198,10 @@ public class BookController {
 
     // ─── DELETE ──────────────────────────────────────────────────────────────
     @PostMapping("/delete/{id}")
-    public String delete(@PathVariable Long id,
-                         @RequestParam(defaultValue = "") String keyword,
-                         @RequestParam(defaultValue = "") String sortField,
-                         @RequestParam(defaultValue = "asc") String sortDir) {
+    public String delete(@PathVariable(name = "id")                              Long id,
+                         @RequestParam(name = "keyword",   defaultValue = "")    String keyword,
+                         @RequestParam(name = "sortField", defaultValue = "")    String sortField,
+                         @RequestParam(name = "sortDir",   defaultValue = "asc") String sortDir) {
 
         bookService.deleteById(id);
         return "redirect:/books?keyword=" + keyword + "&sortField=" + sortField + "&sortDir=" + sortDir;

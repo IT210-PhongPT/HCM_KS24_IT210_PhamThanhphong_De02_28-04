@@ -2,7 +2,7 @@
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Cập Nhật Sách</title>
+    <title>Thêm Sách Mới</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: Arial, sans-serif; background: #f4f6f8; color: #333; }
@@ -13,8 +13,7 @@
 
         .form-group { margin-bottom: 18px; }
         label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 0.92rem; }
-        input[type="text"],
-        input[type="number"] {
+        input[type="text"] {
             width: 100%; padding: 9px 12px;
             border: 1px solid #ccc; border-radius: 4px;
             font-size: 0.95rem; transition: border-color .2s;
@@ -23,41 +22,32 @@
         input.is-error { border-color: #e74c3c; }
 
         .error-msg { color: #e74c3c; font-size: 0.83rem; margin-top: 4px; }
+        .hint { font-size: 0.8rem; color: #888; margin-top: 3px; }
 
         .actions { display: flex; gap: 10px; margin-top: 24px; }
         .btn { padding: 9px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: 0.92rem; text-decoration: none; display: inline-block; }
-        .btn-primary { background: #3498db; color: #fff; }
-        .btn-primary:hover { background: #2980b9; }
+        .btn-success { background: #27ae60; color: #fff; }
+        .btn-success:hover { background: #219150; }
         .btn-secondary { background: #95a5a6; color: #fff; }
         .btn-secondary:hover { background: #7f8c8d; }
-
-        .hint { font-size: 0.8rem; color: #888; margin-top: 3px; }
-        .book-id { font-size: 0.82rem; color: #aaa; margin-bottom: 20px; }
     </style>
 </head>
 <body>
 <div class="container">
-    <h1>✏️ Cập Nhật Sách</h1>
+    <h1>➕ Thêm Sách Mới</h1>
 
     <div class="card">
-        <!-- Show the book ID for reference (read-only, not submitted) -->
-        <p class="book-id">ID sách: #<span th:text="${book.id}"></span></p>
-
-        <form method="post" th:action="@{/books/edit/{id}(id=${book.id})}">
-            <!-- Preserve list state -->
-            <input type="hidden" name="keyword"   th:value="${keyword}"/>
-            <input type="hidden" name="sortField" th:value="${sortField}"/>
-            <input type="hidden" name="sortDir"   th:value="${sortDir}"/>
-            <input type="hidden" name="page"      th:value="${currentPage}"/>
+        <form method="post" th:action="@{/books/add}">
 
             <!-- Title -->
             <div class="form-group">
                 <label for="title">Tiêu đề <span style="color:red">*</span></label>
                 <input type="text" id="title" name="title"
-                       th:value="${errors != null ? title : book.title}"
-                       th:classappend="${errors?.containsKey('title')} ? 'is-error' : ''"/>
+                       th:value="${title}"
+                       th:class="${errors != null and errors.containsKey('title')} ? 'is-error' : ''"/>
                 <div class="hint">Từ 5 đến 150 ký tự.</div>
-                <div class="error-msg" th:if="${errors?.containsKey('title')}"
+                <div class="error-msg"
+                     th:if="${errors != null and errors.containsKey('title')}"
                      th:text="${errors['title']}"></div>
             </div>
 
@@ -65,10 +55,11 @@
             <div class="form-group">
                 <label for="author">Tác giả <span style="color:red">*</span></label>
                 <input type="text" id="author" name="author"
-                       th:value="${errors != null ? author : book.author}"
-                       th:classappend="${errors?.containsKey('author')} ? 'is-error' : ''"/>
+                       th:value="${author}"
+                       th:class="${errors != null and errors.containsKey('author')} ? 'is-error' : ''"/>
                 <div class="hint">Từ 2 đến 100 ký tự.</div>
-                <div class="error-msg" th:if="${errors?.containsKey('author')}"
+                <div class="error-msg"
+                     th:if="${errors != null and errors.containsKey('author')}"
                      th:text="${errors['author']}"></div>
             </div>
 
@@ -76,10 +67,11 @@
             <div class="form-group">
                 <label for="isbn">ISBN <span style="color:red">*</span></label>
                 <input type="text" id="isbn" name="isbn"
-                       th:value="${errors != null ? isbn : book.isbn}"
-                       th:classappend="${errors?.containsKey('isbn')} ? 'is-error' : ''"/>
+                       th:value="${isbn}"
+                       th:class="${errors != null and errors.containsKey('isbn')} ? 'is-error' : ''"/>
                 <div class="hint">Đúng 13 chữ số, không dấu gạch (ví dụ: 9781234567890).</div>
-                <div class="error-msg" th:if="${errors?.containsKey('isbn')}"
+                <div class="error-msg"
+                     th:if="${errors != null and errors.containsKey('isbn')}"
                      th:text="${errors['isbn']}"></div>
             </div>
 
@@ -87,10 +79,11 @@
             <div class="form-group">
                 <label for="publicationYear">Năm xuất bản <span style="color:red">*</span></label>
                 <input type="text" id="publicationYear" name="publicationYear"
-                       th:value="${errors != null ? publicationYear : book.publicationYear}"
-                       th:classappend="${errors?.containsKey('publicationYear')} ? 'is-error' : ''"/>
+                       th:value="${publicationYear}"
+                       th:class="${errors != null and errors.containsKey('publicationYear')} ? 'is-error' : ''"/>
                 <div class="hint">Từ 1900 đến năm hiện tại.</div>
-                <div class="error-msg" th:if="${errors?.containsKey('publicationYear')}"
+                <div class="error-msg"
+                     th:if="${errors != null and errors.containsKey('publicationYear')}"
                      th:text="${errors['publicationYear']}"></div>
             </div>
 
@@ -98,17 +91,17 @@
             <div class="form-group">
                 <label for="price">Giá bán (VNĐ) <span style="color:red">*</span></label>
                 <input type="text" id="price" name="price"
-                       th:value="${errors != null ? price : book.price}"
-                       th:classappend="${errors?.containsKey('price')} ? 'is-error' : ''"/>
+                       th:value="${price}"
+                       th:class="${errors != null and errors.containsKey('price')} ? 'is-error' : ''"/>
                 <div class="hint">Từ 1.000 đến 1.000.000 VNĐ.</div>
-                <div class="error-msg" th:if="${errors?.containsKey('price')}"
+                <div class="error-msg"
+                     th:if="${errors != null and errors.containsKey('price')}"
                      th:text="${errors['price']}"></div>
             </div>
 
             <div class="actions">
-                <button type="submit" class="btn btn-primary">💾 Cập nhật</button>
-                <a th:href="@{/books(keyword=${keyword}, sortField=${sortField}, sortDir=${sortDir}, page=${currentPage})}"
-                   class="btn btn-secondary">↩ Quay lại</a>
+                <button type="submit" class="btn btn-success">💾 Lưu sách</button>
+                <a th:href="@{/books}" class="btn btn-secondary">↩ Quay lại</a>
             </div>
         </form>
     </div>

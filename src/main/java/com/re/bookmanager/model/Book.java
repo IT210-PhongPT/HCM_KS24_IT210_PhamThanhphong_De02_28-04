@@ -1,16 +1,14 @@
 package com.re.bookmanager.model;
 
-import com.re.bookmanager.service.BookService;
-
 public class Book {
-    private long id;
+    private Long id;
     private String title;
     private String author;
     private String isbn;
     private int publicationYear;
     private double price;
 
-    public Book() {};
+    public Book() {}
 
     public Book(Long id, String title, String author, String isbn, int publicationYear, double price) {
         this.id = id;
@@ -21,11 +19,11 @@ public class Book {
         this.price = price;
     }
 
-    public long getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(long id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
