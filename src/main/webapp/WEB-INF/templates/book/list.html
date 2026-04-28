@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Sách</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; background: #f4f6f8; color: #333; }
+        .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+        h1 { font-size: 1.8rem; margin-bottom: 20px; color: #2c3e50; }
+
+        .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
+        .search-form { display: flex; gap: 8px; }
+        .search-form input[type="text"] { padding: 8px 12px; border: 1px solid #ccc; border-radius: 4px; width: 260px; font-size: 0.95rem; }
+        .btn { padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-size: 0.9rem; text-decoration: none; display: inline-block; }
+        .btn-primary   { background: #3498db; color: #fff; }
+        .btn-primary:hover { background: #2980b9; }
+        .btn-success   { background: #27ae60; color: #fff; }
+        .btn-success:hover { background: #219150; }
+        .btn-danger    { background: #e74c3c; color: #fff; }
+        .btn-danger:hover  { background: #c0392b; }
+        .btn-secondary { background: #95a5a6; color: #fff; }
+        .btn-secondary:hover { background: #7f8c8d; }
+
+        table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 6px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+        thead { background: #2c3e50; color: #fff; }
+        th, td { padding: 11px 14px; text-align: left; font-size: 0.9rem; }
+        tbody tr:nth-child(even) { background: #f9f9f9; }
+        tbody tr:hover { background: #eaf4fb; }
+
+        th a { color: #fff; text-decoration: none; display: flex; align-items: center; gap: 4px; }
+        th a:hover { text-decoration: underline; }
+        .sort-icon { font-size: 0.75rem; }
+
+        .empty-msg { text-align: center; color: #888; padding: 30px; font-style: italic; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>📚 Quản lý Sách Thư Viện</h1>
+
+    <div class="toolbar">
+        <form class="search-form" method="get" th:action="@{/books}">
+            <input type="hidden" name="sortField" th:value="${sortField}"/>
+            <input type="hidden" name="sortDir"   th:value="${sortDir}"/>
+            <input type="text" name="keyword" placeholder="Tìm theo tên sách hoặc tác giả…"
+                   th:value="${keyword}"/>
+            <button type="submit" class="btn btn-primary">🔍 Tìm kiếm</button>
+            <a th:href="@{/books}" class="btn btn-secondary">✖ Xóa lọc</a>
+        </form>
+        <a th:href="@{/books/add}" class="btn btn-success">＋ Thêm sách mới</a>
+    </div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>#</th>
+            <th>
+                <a th:href="@{/books(keyword=${keyword},
+                               sortField='title',
+                               sortDir=${sortField == 'title' && sortDir == 'asc'} ? 'desc' : 'asc')}">
+                    Tiêu đề
+                    <span class="sort-icon" th:if="${sortField == 'title'}"
+                          th:text="${sortDir == 'asc'} ? '▲' : '▼'"></span>
+                </a>
+            </th>
+            <th>Tác giả</th>
+            <th>ISBN</th>
+            <th>
+                <a th:href="@{/books(keyword=${keyword},
+                               sortField='publicationYear',
+                               sortDir=${sortField == 'publicationYear' && sortDir == 'asc'} ? 'desc' : 'asc')}">
+                    Năm XB
+                    <span class="sort-icon" th:if="${sortField == 'publicationYear'}"
+                          th:text="${sortDir == 'asc'} ? '▲' : '▼'"></span>
+                </a>
+            </th>
+            <th>
+                <a th:href="@{/books(keyword=${keyword},
+                               sortField='price',
+                               sortDir=${sortField == 'price' && sortDir == 'asc'} ? 'desc' : 'asc')}">
+                    Giá (VNĐ)
+                    <span class="sort-icon" th:if="${sortField == 'price'}"
+                          th:text="${sortDir == 'asc'} ? '▲' : '▼'"></span>
+                </a>
+            </th>
+            <th>Thao tác</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:if="${#lists.isEmpty(books)}">
+            <td colspan="7" class="empty-msg">Chưa có sách nào trong thư viện.</td>
+        </tr>
+        <tr th:each="book, stat : ${books}">
+            <td th:text="${stat.index + 1}"></td>
+            <td th:text="${book.title}"></td>
+            <td th:text="${book.author}"></td>
+            <td th:text="${book.isbn}"></td>
+            <td th:text="${book.publicationYear}"></td>
+            <td th:text="${#numbers.formatDecimal(book.price, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></td>
+            <td>
+                <a th:href="@{/books/edit/{id}(id=${book.id}, keyword=${keyword}, sortField=${sortField}, sortDir=${sortDir})}"
+                   class="btn btn-primary" style="padding:5px 10px; font-size:0.82rem;">✏ Sửa</a>
+
+                <form method="post"
+                      th:action="@{/books/delete/{id}(id=${book.id})}"
+                      style="display:inline;"
+                      onsubmit="return confirm('Bạn có chắc muốn xóa cuốn sách này không?')">
+                    <input type="hidden" name="keyword"   th:value="${keyword}"/>
+                    <input type="hidden" name="sortField" th:value="${sortField}"/>
+                    <input type="hidden" name="sortDir"   th:value="${sortDir}"/>
+                    <button type="submit" class="btn btn-danger" style="padding:5px 10px; font-size:0.82rem;">🗑 Xóa</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
